@@ -1,0 +1,316 @@
+/* Expense & Budget Visualizer — Stylesheet */
+
+/* ============================================================
+   1. CSS CUSTOM PROPERTIES (Design Tokens)
+   ============================================================ */
+
+:root {
+  --bg-primary:   #ffffff;
+  --bg-secondary: #f5f5f5;
+  --text-primary: #1a1a1a;
+  --text-muted:   #555555;
+  --accent:       #4a90e2;
+  --border:       #dddddd;
+  --danger:       #e53e3e;
+  --warning-text: #e53e3e;
+}
+
+html.dark {
+  --bg-primary:   #1a1a2e;
+  --bg-secondary: #16213e;
+  --text-primary: #e8e8e8;
+  --text-muted:   #a0a0b0;
+  --accent:       #6ab0ff;
+  --border:       #3a3a5c;
+  --danger:       #fc8181;
+  --warning-text: #fc8181;
+}
+
+/* ============================================================
+   2. RESET / BASE STYLES
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  padding: 1rem;
+}
+
+/* ============================================================
+   3. LAYOUT — Desktop grid
+   ============================================================ */
+
+main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding-top: 4rem;
+}
+
+header {
+  grid-column: 1 / -1;
+}
+
+/* ============================================================
+   4. COMPONENT STYLES
+   ============================================================ */
+
+/* --- Balance display --- */
+
+#total-balance {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.75rem;
+}
+
+/* --- Spending limit row --- */
+
+#spending-limit-section {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+#limit-input {
+  width: 160px;
+}
+
+/* --- Theme toggle button (fixed) --- */
+
+#theme-toggle {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.4rem 0.75rem;
+  cursor: pointer;
+  font-size: 1rem;
+  z-index: 100;
+}
+
+/* --- Storage warning banner --- */
+
+#storage-warning {
+  display: none;
+  background: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffc107;
+  border-radius: 4px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+/* --- Form inputs and selects --- */
+
+input,
+select {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.4rem 0.6rem;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 1rem;
+  width: 100%;
+}
+
+/* --- Submit and save buttons --- */
+
+button[type="submit"],
+#save-limit-btn {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+/* --- Inline validation error alerts --- */
+
+span[role="alert"] {
+  color: var(--danger);
+  font-size: 0.85rem;
+  display: block;
+  min-height: 1.2em;
+}
+
+/* --- Card sections --- */
+
+#form-section,
+#list-section,
+#chart-section {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+/* --- Form field spacing --- */
+
+form > div {
+  margin-bottom: 0.75rem;
+}
+
+/* --- Labels --- */
+
+label {
+  display: block;
+  font-size: 0.9rem;
+  margin-bottom: 0.25rem;
+  color: var(--text-muted);
+}
+
+/* --- Sort control --- */
+
+#sort-control {
+  margin-bottom: 0.75rem;
+}
+
+/* --- Chart container --- */
+
+#chart-container {
+  position: relative;
+}
+
+#chart-empty-msg {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 2rem 0;
+}
+
+/* ============================================================
+   5. STATE MODIFIERS
+   ============================================================ */
+
+/* --- Balance over-limit warning modifier --- */
+
+.balance--warning {
+  color: var(--warning-text);
+  border: 2px solid var(--warning-text);
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+}
+
+/* ============================================================
+   6. TRANSACTION LIST — Scrollable container
+   ============================================================ */
+
+#transaction-list-container {
+  max-height: 320px;
+  overflow-y: scroll;
+}
+
+#transaction-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#transaction-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+  gap: 0.5rem;
+}
+
+#transaction-list li:last-child {
+  border-bottom: none;
+}
+
+.transaction-info {
+  flex: 1;
+}
+
+.transaction-name {
+  font-weight: 500;
+}
+
+.transaction-meta {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.delete-btn {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  border-radius: 4px;
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+#list-empty-msg {
+  color: var(--text-muted);
+  text-align: center;
+  padding: 1rem 0;
+  margin: 0;
+}
+
+/* ============================================================
+   7. RESPONSIVE — max-width: 600px
+   ============================================================ */
+
+@media (max-width: 600px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+
+  * {
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+
+  #spending-limit-section {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  #limit-input {
+    width: 100%;
+  }
+}
+
+/* ============================================================
+   8. ACCESSIBILITY — Focus indicators and reduced motion
+   ============================================================ */
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
