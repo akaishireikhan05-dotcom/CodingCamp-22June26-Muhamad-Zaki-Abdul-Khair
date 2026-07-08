@@ -16,7 +16,30 @@
   <body>
     <button id="theme-toggle" aria-label="Toggle theme">🌙</button>
     <div id="storage-warning" role="alert" aria-live="polite" style="display:none;"></div>
-    <main>
+
+    <!-- ===== SKELETON (shown during init) ===== -->
+    <div id="skeleton-overlay" aria-hidden="true">
+      <div class="skeleton-header">
+        <div class="skel skel-balance"></div>
+        <div class="skel skel-limit"></div>
+      </div>
+      <div class="skeleton-body">
+        <div class="skeleton-col">
+          <div class="skel skel-block"></div>
+          <div class="skel skel-block"></div>
+          <div class="skel skel-block skel-short"></div>
+        </div>
+        <div class="skeleton-col">
+          <div class="skel skel-block"></div>
+          <div class="skel skel-list-item"></div>
+          <div class="skel skel-list-item"></div>
+          <div class="skel skel-list-item"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== REAL CONTENT (hidden during init) ===== -->
+    <main id="app-content" style="display:none;">
       <header>
         <h1 id="total-balance">0.00</h1>
         <div id="spending-limit-section">
@@ -49,11 +72,15 @@
             </select>
             <span id="category-error" role="alert"></span>
           </div>
-          <button type="submit">Add Transaction</button>
+          <div class="form-actions">
+            <button type="submit" id="submit-btn">Add Transaction</button>
+            <button type="button" id="cancel-edit-btn" style="display:none;">Cancel Edit</button>
+          </div>
         </form>
       </section>
 
       <section id="list-section" aria-label="Transaction list">
+        <input id="search-input" type="search" placeholder="Search transactions..." aria-label="Search transactions" />
         <select id="sort-control" aria-label="Sort transactions">
           <option value="default">Default (Date Added)</option>
           <option value="amount-asc">Amount: Low to High</option>
@@ -62,7 +89,16 @@
         </select>
         <div id="transaction-list-container">
           <p id="list-empty-msg">No transactions yet</p>
+          <p id="no-results-msg" style="display:none;">No results found</p>
           <ul id="transaction-list"></ul>
+        </div>
+
+        <!-- Monthly summary -->
+        <div id="monthly-summary-section">
+          <button type="button" id="monthly-toggle-btn">Show Monthly Summary</button>
+          <div id="monthly-summary-content" style="display:none;" aria-live="polite">
+            <ul id="monthly-summary-list"></ul>
+          </div>
         </div>
       </section>
 
@@ -73,6 +109,7 @@
         </div>
       </section>
     </main>
+
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="js/script.js"></script>
   </body>

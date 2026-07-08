@@ -5,25 +5,47 @@
    ============================================================ */
 
 :root {
-  --bg-primary:   #ffffff;
-  --bg-secondary: #f5f5f5;
-  --text-primary: #1a1a1a;
-  --text-muted:   #555555;
-  --accent:       #4a90e2;
-  --border:       #dddddd;
-  --danger:       #e53e3e;
-  --warning-text: #e53e3e;
+  --bg-primary:        #ffffff;
+  --bg-secondary:      #f5f5f5;
+  --text-primary:      #1a1a1a;
+  --text-muted:        #555555;
+  --accent:            #4a90e2;
+  --border:            #dddddd;
+  --danger:            #e53e3e;
+  --warning-text:      #e53e3e;
+
+  /* Category accent colors */
+  --cat-food:          #4caf50;
+  --cat-food-bg:       #e8f5e9;
+  --cat-transport:     #2196f3;
+  --cat-transport-bg:  #e3f2fd;
+  --cat-fun:           #ffc107;
+  --cat-fun-bg:        #fff8e1;
+  --cat-default:       var(--accent);
+  --cat-default-bg:    #e8f0fb;
+
+  /* Skeleton shimmer */
+  --skel-base:         #e0e0e0;
+  --skel-highlight:    #f5f5f5;
 }
 
 html.dark {
-  --bg-primary:   #1a1a2e;
-  --bg-secondary: #16213e;
-  --text-primary: #e8e8e8;
-  --text-muted:   #a0a0b0;
-  --accent:       #6ab0ff;
-  --border:       #3a3a5c;
-  --danger:       #fc8181;
-  --warning-text: #fc8181;
+  --bg-primary:        #1a1a2e;
+  --bg-secondary:      #16213e;
+  --text-primary:      #e8e8e8;
+  --text-muted:        #a0a0b0;
+  --accent:            #6ab0ff;
+  --border:            #3a3a5c;
+  --danger:            #fc8181;
+  --warning-text:      #fc8181;
+
+  --cat-food-bg:       #1b2e1c;
+  --cat-transport-bg:  #192236;
+  --cat-fun-bg:        #2c2510;
+  --cat-default-bg:    #1c2a3e;
+
+  --skel-base:         #2a2a4a;
+  --skel-highlight:    #3a3a5c;
 }
 
 /* ============================================================
@@ -64,7 +86,29 @@ header {
 }
 
 /* ============================================================
-   4. COMPONENT STYLES
+   4. GRADIENT HEADER (improvement #2)
+   ============================================================ */
+
+header {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 18%, var(--bg-secondary)),
+    var(--bg-secondary)
+  );
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+}
+
+/* Fallback for browsers without color-mix (Firefox < 113, Safari < 16.2) */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  header {
+    background: linear-gradient(135deg, var(--bg-secondary), var(--bg-primary));
+  }
+}
+
+/* ============================================================
+   5. COMPONENT STYLES
    ============================================================ */
 
 /* --- Balance display --- */
@@ -115,6 +159,9 @@ header {
   border-radius: 4px;
   padding: 0.75rem 1rem;
   margin-bottom: 1rem;
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 /* --- Form inputs and selects --- */
@@ -141,6 +188,35 @@ button[type="submit"],
   padding: 0.5rem 1rem;
   cursor: pointer;
   font-size: 1rem;
+  transition: opacity 0.15s ease;
+}
+
+button[type="submit"]:hover,
+#save-limit-btn:hover {
+  opacity: 0.88;
+}
+
+/* --- Cancel edit button --- */
+
+#cancel-edit-btn {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: opacity 0.15s ease;
+}
+
+#cancel-edit-btn:hover {
+  opacity: 0.75;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 /* --- Inline validation error alerts --- */
@@ -197,7 +273,7 @@ label {
 }
 
 /* ============================================================
-   5. STATE MODIFIERS
+   6. STATE MODIFIERS
    ============================================================ */
 
 /* --- Balance over-limit warning modifier --- */
@@ -210,8 +286,12 @@ label {
 }
 
 /* ============================================================
-   6. TRANSACTION LIST — Scrollable container
+   7. TRANSACTION LIST — Scrollable container & modern cards
    ============================================================ */
+
+#search-input {
+  margin-bottom: 0.5rem;
+}
 
 #transaction-list-container {
   max-height: 320px;
@@ -224,30 +304,74 @@ label {
   margin: 0;
 }
 
+/* Modern card style for each item (improvement #3) */
 #transaction-list li {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid var(--border);
+  padding: 0.65rem 0.75rem;
+  margin-bottom: 0.5rem;
   gap: 0.5rem;
+
+  background: var(--bg-primary);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07);
+
+  /* Category left-border accent set per-item via inline style */
+  border-left: 4px solid var(--accent);
+
+  /* Animation base state (improvement #1) */
+  overflow: hidden;
 }
 
-#transaction-list li:last-child {
-  border-bottom: none;
-}
+/* Category-specific left border colors */
+#transaction-list li[data-category="Food"]      { border-left-color: var(--cat-food); }
+#transaction-list li[data-category="Transport"] { border-left-color: var(--cat-transport); }
+#transaction-list li[data-category="Fun"]        { border-left-color: var(--cat-fun); }
 
 .transaction-info {
   flex: 1;
+  min-width: 0;
 }
 
 .transaction-name {
   font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .transaction-meta {
   font-size: 0.85rem;
   color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-top: 0.15rem;
+}
+
+/* Category pill/badge (improvement #3) */
+.category-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+
+.category-badge.cat-food      { background: var(--cat-food-bg);      color: var(--cat-food); }
+.category-badge.cat-transport  { background: var(--cat-transport-bg);  color: var(--cat-transport); }
+.category-badge.cat-fun        { background: var(--cat-fun-bg);        color: #b8860b; }
+html.dark .category-badge.cat-fun { color: var(--cat-fun); }
+.category-badge.cat-default    { background: var(--cat-default-bg);   color: var(--cat-default); }
+
+.item-actions {
+  display: flex;
+  gap: 0.35rem;
+  flex-shrink: 0;
 }
 
 .delete-btn {
@@ -261,7 +385,19 @@ label {
   white-space: nowrap;
 }
 
-#list-empty-msg {
+.edit-btn {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+#list-empty-msg,
+#no-results-msg {
   color: var(--text-muted);
   text-align: center;
   padding: 1rem 0;
@@ -269,11 +405,191 @@ label {
 }
 
 /* ============================================================
-   7. RESPONSIVE — max-width: 600px
+   8. ADD/DELETE ANIMATIONS (improvement #1)
+   ============================================================ */
+
+@keyframes slideInFade {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 200px;
+  }
+}
+
+@keyframes slideOutFade {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 200px;
+    margin-bottom: 0.5rem;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+    max-height: 0;
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+
+#transaction-list li.item-enter {
+  animation: slideInFade 0.28s ease forwards;
+}
+
+#transaction-list li.item-exit {
+  animation: slideOutFade 0.22s ease forwards;
+  pointer-events: none;
+}
+
+/* ============================================================
+   9. MONTHLY SUMMARY (improvement #5)
+   ============================================================ */
+
+#monthly-summary-section {
+  margin-top: 1rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+}
+
+#monthly-toggle-btn {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  width: 100%;
+  text-align: left;
+}
+
+#monthly-toggle-btn:hover {
+  background: var(--cat-default-bg);
+}
+
+#monthly-summary-content {
+  margin-top: 0.6rem;
+}
+
+#monthly-summary-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#monthly-summary-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.35rem 0.25rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+#monthly-summary-list li:last-child {
+  border-bottom: none;
+}
+
+.monthly-label {
+  color: var(--text-muted);
+}
+
+.monthly-amount {
+  font-weight: 600;
+}
+
+/* ============================================================
+   10. LOADING SKELETON (improvement #4)
+   ============================================================ */
+
+#skeleton-overlay {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding-top: 4rem;
+}
+
+@keyframes shimmer {
+  0%   { background-position: -600px 0; }
+  100% { background-position:  600px 0; }
+}
+
+.skel {
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--skel-base) 25%,
+    var(--skel-highlight) 50%,
+    var(--skel-base) 75%
+  );
+  background-size: 1200px 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+
+.skeleton-header {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.skel-balance {
+  height: 3rem;
+  width: 220px;
+  margin-bottom: 0.75rem;
+}
+
+.skel-limit {
+  height: 2rem;
+  width: 360px;
+  max-width: 100%;
+}
+
+.skeleton-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+.skeleton-col {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.skel-block {
+  height: 2.5rem;
+  border-radius: 6px;
+}
+
+.skel-short {
+  width: 60%;
+}
+
+.skel-list-item {
+  height: 3.5rem;
+  border-radius: 10px;
+}
+
+/* ============================================================
+   11. RESPONSIVE — max-width: 600px
    ============================================================ */
 
 @media (max-width: 600px) {
   main {
+    grid-template-columns: 1fr;
+  }
+
+  .skeleton-body {
     grid-template-columns: 1fr;
   }
 
@@ -293,7 +609,7 @@ label {
 }
 
 /* ============================================================
-   8. ACCESSIBILITY — Focus indicators and reduced motion
+   12. ACCESSIBILITY — Focus indicators and reduced motion
    ============================================================ */
 
 :focus-visible {
@@ -309,7 +625,10 @@ select:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  .skel,
+  #transaction-list li.item-enter,
+  #transaction-list li.item-exit {
     transition: none !important;
     animation: none !important;
   }
